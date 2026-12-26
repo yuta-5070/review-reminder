@@ -1,2 +1,2 @@
-def review_riminder():
+def review_reminder():
     return 
