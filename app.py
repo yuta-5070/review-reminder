@@ -35,10 +35,10 @@ def upload_file():
         if file and allowed_file(file.filename):
             extension = file.filename.rsplit('.', 1)[1].lower()
             filename = uuid.uuid4().hex + '.' + extension
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
             review = ReviewObject(filename)
             save_review(review)
-            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-            return redirect(url_for('uploaded_file'))
+            return redirect(url_for('upload_file'))
     
     return render_template('index.html')
 
