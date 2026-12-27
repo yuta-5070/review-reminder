@@ -38,7 +38,7 @@ def upload_file():
             review = ReviewObject(filename)
             save_review(review)
             file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
-            return redirect(url_for('uploaded_file', filename=filename))
+            return redirect(url_for('uploaded_file'))
     
     return render_template('index.html')
 
