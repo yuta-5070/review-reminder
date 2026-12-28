@@ -1,8 +1,9 @@
-from flask import Flask, send_from_directory, request, redirect, url_for, render_template
+from flask import Flask, send_from_directory, request, redirect, url_for, render_template, jsonify
 import os
 import uuid
 from review_class import ReviewObject
-from data import save_review
+from datetime import date
+from data import save_review, load_records
 app = Flask(__name__)
 
 # アップロードされたファイルを保存するディレクトリ
@@ -41,6 +42,20 @@ def upload_file():
             return redirect(url_for('upload_file'))
     
     return render_template('index.html')
+
+@app.route('/api/reviews/today')
+def today_reviews():
+    today = date.today()
+    due_records = []
+
+    for record in load_records():
+        stage = record['stage']
+        remind_day = date.fromisoformat(record['remind_days'][stage])
+
+        if remind_day <= today:
+            due_records.append(record)
+
+    return jsonify(due_records)    
 
 @app.route('/uploads/<filename>')
 def uploaded_file(filename):
