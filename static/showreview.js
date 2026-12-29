@@ -1,8 +1,9 @@
-const button = document.getElementById("button");
+const button = document.getElementById("showButton");
 button.addEventListener("click", showReviewList);
 
 async function showReviewList() {
     const result = document.getElementById("result");
+    result.style.display = "";
     const response = await fetch("/api/reviews/today");
     const records = await response.json();
 
@@ -18,4 +19,12 @@ async function showReviewList() {
         img.style.maxWidth = "100%";
         result.appendChild(img);
     }
+}
+
+const hidebutton = document.getElementById("hideButton");
+hidebutton.addEventListener("click", hideReviewList);
+
+function hideReviewList() {
+    const result = document.getElementById("result");
+    result.style.display = "none";
 }
