@@ -3,7 +3,7 @@ import os
 import uuid
 from review_class import ReviewObject
 from datetime import date
-from data import save_review, load_records
+from data import save_review, load_records, save_records
 app = Flask(__name__)
 
 # アップロードされたファイルを保存するディレクトリ
@@ -49,6 +49,8 @@ def today_reviews():
     due_records = []
 
     for record in load_records():
+        if record.get('completed'):
+           continue
         stage = record['stage']
         remind_day = date.fromisoformat(record['remind_days'][stage])
 
@@ -56,6 +58,35 @@ def today_reviews():
             due_records.append(record)
 
     return jsonify(due_records)    
+
+@app.route('/api/reviews/answer', methods=['POST'])
+def answer_review():
+    data = request.get_json()
+    filename = data.get('filename')
+    answer = data.get('answer')
+
+    records = load_records()
+
+    for record in records:
+        if record['filename'] == filename:
+            if answer:
+                if record['stage'] < 3:
+                    record['stage'] += 1
+                else:
+                    record['completed'] = True
+            else:
+                review = ReviewObject(filename)
+                record['posted_date'] = review.posted_date.isoformat()
+                record['remind_days'] = [
+                    day.isoformat() for day in review.remind_day
+                ]
+                record['stage'] = 0
+                record['completed'] = False
+
+            save_records(records)
+            return jsonify({'ok': True, 'record': record})
+
+    return jsonify({'ok': False, 'error': 'record not found'}), 404
 
 @app.route('/uploads/<filename>')
 def uploaded_file(filename):
