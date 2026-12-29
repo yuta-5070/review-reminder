@@ -16,6 +16,8 @@ async function showReviewList() {
         const img = document.createElement("img");
         const correct = document.createElement("button");
         const wrong = document.createElement("button"); 
+        correct.className = "correct-button";
+        wrong.className = "wrong-button";
         img.src = "/uploads/" + encodeURIComponent(record.filename);
         img.alt = "復習する問題";
         img.style.maxWidth = "100%";
