@@ -72,8 +72,14 @@ def answer_review():
             if answer:
                 if record['stage'] < 3:
                     record['stage'] += 1
+                    gaps = [2, 4, 7]
+                    next_date = date.today()
+
+                    for next_stage in range(record['stage'], 4):
+                       next_date += timedelta(days=gaps[next_stage - 1])
+                       record['remind_days'][next_stage] = next_date.isoformat()
                 else:
-                    record['completed'] = True
+                   record['completed'] = True
             else:
                 review = ReviewObject(filename)
                 record['posted_date'] = review.posted_date.isoformat()
